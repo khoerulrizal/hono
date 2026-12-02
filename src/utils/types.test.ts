@@ -214,6 +214,34 @@ describe('JSONParsed', () => {
       expectTypeOf<Actual>().toEqualTypeOf<JSONParsed<Tree>>()
       expectTypeOf<Actual>().not.toEqualTypeOf<JSONValue>()
     })
+
+    it('Should keep recursive JSON types assignable to strict recursive JSON types', () => {
+      type StrictJSONValue =
+        | null
+        | string
+        | number
+        | boolean
+        | Readonly<StrictJSONObject>
+        | readonly StrictJSONValue[]
+      type StrictJSONObject = {
+        [key: string]: StrictJSONValue | undefined
+      }
+      type Payload = {
+        metadata?: Record<string, StrictJSONObject>
+      }
+      expectTypeOf<JSONParsed<Payload>>().toExtend<Payload>()
+
+      type StrictJsonNoUndefined =
+        | string
+        | number
+        | boolean
+        | null
+        | StrictJsonNoUndefined[]
+        | { [key: string]: StrictJsonNoUndefined }
+      expectTypeOf<JSONParsed<{ data: StrictJsonNoUndefined }>>().toExtend<{
+        data: StrictJsonNoUndefined
+      }>()
+    })
   })
 
   describe('Set/Map', () => {

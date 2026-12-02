@@ -37,6 +37,7 @@ type IsInvalid<T> = T extends InvalidJSONValue ? true : false
 type OmitSymbolKeys<T> = { [K in keyof T as K extends symbol ? never : K]: T[K] }
 
 export type JSONValue = JSONObject | JSONArray | JSONPrimitive
+export type ParsedJSONValue = JSONPrimitive | { [key: string]: ParsedJSONValue } | ParsedJSONValue[]
 /**
  * Convert a type to a JSON-compatible type.
  *
@@ -67,11 +68,11 @@ type IsSeen<T, TSeen> = TSeen extends unknown
 
 /**
  * A recursive type such as `JSONValue` refers to itself, so `JSONParsed` cannot expand it to the end.
- * `TSeen` holds the types on the current path. A type that is already on the path becomes `JSONValue`.
+ * `TSeen` holds the types on the current path. A type that is already on the path becomes `ParsedJSONValue`.
  */
 type JSONParsedInner<T, TError, TSeen> = [IsSeen<T, TSeen>] extends [never]
   ? JSONParsedStep<T, TError, TSeen | [T]>
-  : JSONValue
+  : ParsedJSONValue
 
 type JSONParsedStep<T, TError, TSeen> = T extends {
   toJSON(): infer J
